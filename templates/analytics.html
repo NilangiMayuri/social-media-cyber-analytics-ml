@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Analytics | CyberShield Analytics{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-4">Model Evaluation & Visual Analytics</h2>
+
+<div class="card p-4 mb-4">
+  <h5 class="mb-3">Supervised Model Comparison (Best: <span class="text-info">{{ metrics.best_model }}</span>)</h5>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Algorithm</th>
+          <th>Accuracy</th>
+          <th>Precision</th>
+          <th>Recall</th>
+          <th>F1-Score</th>
+          <th>ROC-AUC</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in metrics.results %}
+        <tr {% if r.model == metrics.best_model %}class="table-active fw-bold"{% endif %}>
+          <td>{{ r.model }}</td>
+          <td>{{ r.accuracy }}</td>
+          <td>{{ r.precision }}</td>
+          <td>{{ r.recall }}</td>
+          <td>{{ r.f1_score }}</td>
+          <td>{{ r.roc_auc }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="text-center text-secondary">Model Accuracy / F1 Comparison</h6>
+      <img src="{{ url_for('static', filename='plots/model_comparison.png') }}" class="img-fluid rounded">
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="text-center text-secondary">Confusion Matrix (Best Model)</h6>
+      <img src="{{ url_for('static', filename='plots/confusion_matrix.png') }}" class="img-fluid rounded">
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="text-center text-secondary">ROC Curves (All 5 Models)</h6>
+      <img src="{{ url_for('static', filename='plots/roc_curve.png') }}" class="img-fluid rounded">
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="text-center text-secondary">Top Influencing Features</h6>
+      <img src="{{ url_for('static', filename='plots/feature_importance.png') }}" class="img-fluid rounded">
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="text-center text-secondary">K-Means Clusters (2D PCA)</h6>
+      <img src="{{ url_for('static', filename='plots/pca_clusters.png') }}" class="img-fluid rounded">
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3">
+      <h6 class="text-center text-secondary">Actual Real vs. Fake (2D PCA)</h6>
+      <img src="{{ url_for('static', filename='plots/pca_real_vs_fake.png') }}" class="img-fluid rounded">
+    </div>
+  </div>
+</div>
+{% endblock %}

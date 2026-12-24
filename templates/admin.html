@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel | CyberShield Analytics{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-4 text-warning">Administrator Panel</h2>
+
+<div class="card p-4 mb-4">
+  <h5 class="mb-3">Registered Users ({{ users|length }})</h5>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr><th>ID</th><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Joined</th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.id }}</td>
+          <td>{{ u.full_name }}</td>
+          <td>{{ u.username }}</td>
+          <td>{{ u.email }}</td>
+          <td><span class="badge {% if u.role == 'admin' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ u.role }}</span></td>
+          <td class="text-secondary small">{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card p-4">
+  <h5 class="mb-3">Recent System-Wide Scans</h5>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr><th>User</th><th>Platform</th><th>Username</th><th>Risk</th><th>Verdict</th><th>Date</th></tr>
+      </thead>
+      <tbody>
+        {% for p in predictions %}
+        <tr>
+          <td>{{ p.owner.username }}</td>
+          <td>{{ p.platform }}</td>
+          <td>{{ p.username_input }}</td>
+          <td>{{ (p.fake_probability * 100)|round(1) }}%</td>
+          <td>{{ p.verdict }}</td>
+          <td class="text-secondary small">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Scan History | CyberShield Analytics{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="fw-bold mb-0">Prediction History</h2>
+  <a href="{{ url_for('export_history') }}" class="btn btn-outline-info btn-sm">Export CSV</a>
+</div>
+
+<div class="card p-4">
+  {% if predictions %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Platform</th>
+            <th>Username</th>
+            <th>Risk</th>
+            <th>Anomaly</th>
+            <th>Cluster</th>
+            <th>Verdict</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in predictions %}
+          <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.platform }}</td>
+            <td>{{ p.username_input }}</td>
+            <td>{{ (p.fake_probability * 100)|round(1) }}%</td>
+            <td>{{ 'Yes' if p.is_anomaly else 'No' }}</td>
+            <td>{{ p.cluster_id }}</td>
+            <td>
+              <span class="badge {% if p.verdict == 'Real' %}bg-success{% elif p.verdict == 'Suspicious' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                {{ p.verdict }}
+              </span>
+            </td>
+            <td class="text-secondary small">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="d-flex gap-1">
+              <a href="{{ url_for('download_report', pred_id=p.id) }}" class="btn btn-outline-info btn-sm">PDF</a>
+              <form method="POST" action="{{ url_for('delete_prediction', pred_id=p.id) }}" onsubmit="return confirm('Delete this record?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-secondary mb-0">No history records found.</p>
+  {% endif %}
+</div>
+{% endblock %}

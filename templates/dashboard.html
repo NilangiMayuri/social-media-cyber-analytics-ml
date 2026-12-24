@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | CyberShield Analytics{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0">Dashboard</h2>
+    <p class="text-secondary mb-0">Welcome, {{ current_user.full_name }} | Active Model: <span class="text-info">{{ best_model_name }}</span></p>
+  </div>
+  <a href="{{ url_for('analyze') }}" class="btn btn-info text-dark fw-semibold">+ Analyze Account</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card p-3 text-center">
+      <div class="h2 fw-bold text-info">{{ total }}</div>
+      <div class="text-secondary small">Total Scans</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3 text-center">
+      <div class="h2 fw-bold text-success">{{ real_count }}</div>
+      <div class="text-secondary small">Real Accounts</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3 text-center">
+      <div class="h2 fw-bold text-warning">{{ suspicious_count }}</div>
+      <div class="text-secondary small">Suspicious</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3 text-center">
+      <div class="h2 fw-bold text-danger">{{ fake_count }}</div>
+      <div class="text-secondary small">Fake Accounts</div>
+    </div>
+  </div>
+</div>
+
+<div class="card p-4">
+  <h5 class="mb-3">Recent Scans</h5>
+  {% if recent %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Platform</th>
+            <th>Username</th>
+            <th>Fake Risk</th>
+            <th>Cluster</th>
+            <th>Anomaly</th>
+            <th>Verdict</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in recent %}
+          <tr>
+            <td>{{ p.platform }}</td>
+            <td>{{ p.username_input }}</td>
+            <td>{{ (p.fake_probability * 100)|round(1) }}%</td>
+            <td>Cluster {{ p.cluster_id }}</td>
+            <td>{{ 'Yes' if p.is_anomaly else 'No' }}</td>
+            <td>
+              {% if p.verdict == 'Real' %}
+                <span class="badge bg-success">Real</span>
+              {% elif p.verdict == 'Suspicious' %}
+                <span class="badge bg-warning text-dark">Suspicious</span>
+              {% else %}
+                <span class="badge bg-danger">Fake</span>
+              {% endif %}
+            </td>
+            <td class="text-secondary small">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-secondary mb-0">No scans yet. Click <strong>Analyze Account</strong> to run your first check.</p>
+  {% endif %}
+</div>
+{% endblock %}

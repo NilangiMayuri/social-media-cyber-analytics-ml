@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Home | CyberShield Analytics{% endblock %}
+{% block content %}
+<div class="row align-items-center py-5">
+  <div class="col-lg-7">
+    <h1 class="display-5 fw-bold mb-3">Hybrid ML Fake Account Detection for Social Media</h1>
+    <p class="lead text-secondary mb-4">
+      Analyze Instagram, Twitter/X, and Facebook accounts in real time using a hybrid pipeline combining
+      <strong>{{ best_model_name }}</strong> supervised classification, <strong>Isolation Forest</strong> anomaly detection,
+      and <strong>K-Means</strong> clustering.
+    </p>
+    <div class="d-flex gap-3">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('analyze') }}" class="btn btn-info btn-lg fw-semibold text-dark">Analyze an Account</a>
+        <a href="{{ url_for('analytics') }}" class="btn btn-outline-light btn-lg">View Model Metrics</a>
+      {% else %}
+        <a href="{{ url_for('signup') }}" class="btn btn-info btn-lg fw-semibold text-dark">Get Started</a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">Login</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5 mt-4 mt-lg-0">
+    <div class="card p-4 shadow">
+      <h5 class="text-info mb-3">Active Best Model</h5>
+      <h3 class="fw-bold">{{ best_model_name }}</h3>
+      <hr class="border-secondary">
+      <div class="row text-center">
+        {% for r in metrics.results %}
+          {% if r.model == best_model_name %}
+            <div class="col-4">
+              <div class="h4 text-success mb-0">{{ (r.accuracy * 100)|round(1) }}%</div>
+              <small class="text-secondary">Accuracy</small>
+            </div>
+            <div class="col-4">
+              <div class="h4 text-info mb-0">{{ (r.f1_score * 100)|round(1) }}%</div>
+              <small class="text-secondary">F1-Score</small>
+            </div>
+            <div class="col-4">
+              <div class="h4 text-warning mb-0">{{ r.roc_auc }}</div>
+              <small class="text-secondary">ROC-AUC</small>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+pandas
+numpy
+openpyxl
+scikit-learn
+xgboost
+matplotlib
+seaborn
+joblib
+flask
+flask-sqlalchemy
+flask-login
+flask-wtf
+python-dotenv
+pymysql
+werkzeug
+reportlab
+cryptography

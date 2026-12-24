@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Analyze Account | CyberShield Analytics{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-4">Analyze Social Media Account</h2>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card p-4">
+      <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Platform</label>
+            <select name="platform" class="form-select">
+              <option value="Instagram">Instagram</option>
+              <option value="Twitter">Twitter / X</option>
+              <option value="Facebook">Facebook</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Username</label>
+            <input type="text" name="username_input" class="form-control" value="john_doe_92" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Profile Picture</label>
+            <select name="has_profile_pic" class="form-select">
+              <option value="1">Yes</option>
+              <option value="0">No</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Verified Badge</label>
+            <select name="verified" class="form-select">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Suspicious Bio Link</label>
+            <select name="suspicious_links_in_bio" class="form-select">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Followers</label>
+            <input type="number" name="followers" class="form-control" min="0" value="250" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Following</label>
+            <input type="number" name="following" class="form-control" min="0" value="180" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Total Posts</label>
+            <input type="number" name="posts" class="form-control" min="0" value="42" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Account Age (days)</label>
+            <input type="number" name="account_age_days" class="form-control" min="1" value="365" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Bio Length (characters)</label>
+            <input type="number" name="bio_length" class="form-control" min="0" value="45" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-info text-dark fw-semibold w-100 mt-4">Run Hybrid Analysis</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card p-4 h-100">
+      <h5 class="mb-3">Prediction Result</h5>
+      {% if result %}
+        <div class="text-center my-3">
+          <div class="display-5 fw-bold
+            {% if result.verdict == 'Real' %}text-success
+            {% elif result.verdict == 'Suspicious' %}text-warning
+            {% else %}text-danger{% endif %}">
+            {{ result.verdict }}
+          </div>
+          <div class="text-secondary">Fake Risk Probability: <strong>{{ result.risk_pct }}%</strong></div>
+        </div>
+        <div class="progress mb-3" style="height: 12px;">
+          <div class="progress-bar {% if result.verdict == 'Real' %}bg-success{% elif result.verdict == 'Suspicious' %}bg-warning{% else %}bg-danger{% endif %}"
+               style="width: {{ result.risk_pct }}%;"></div>
+        </div>
+        <ul class="list-group list-group-flush mb-3">
+          <li class="list-group-item bg-transparent text-light d-flex justify-content-between">
+            <span>Supervised Model</span><span class="text-info">{{ result.model_name }}</span>
+          </li>
+          <li class="list-group-item bg-transparent text-light d-flex justify-content-between">
+            <span>K-Means Cluster</span><span>Cluster {{ result.cluster_id }}</span>
+          </li>
+          <li class="list-group-item bg-transparent text-light d-flex justify-content-between">
+            <span>Isolation Forest Anomaly</span>
+            <span class="{{ 'text-warning' if result.is_anomaly else 'text-success' }}">
+              {{ 'Anomalous' if result.is_anomaly else 'Normal' }}
+            </span>
+          </li>
+        </ul>
+        <h6 class="text-info">Key Factors</h6>
+        <ul class="small text-secondary mb-0">
+          {% for f in result.factors %}
+            <li>{{ f }}</li>
+          {% endfor %}
+        </ul>
+
+        {% if result.xai_labels %}
+          <h6 class="text-info mt-3">Explainable AI — Top Feature Contributions (%)</h6>
+          <canvas id="xaiChart" height="170"></canvas>
+          <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+          <script>
+            new Chart(document.getElementById("xaiChart"), {
+              type: "bar",
+              data: {
+                labels: {{ result.xai_labels | tojson }},
+                datasets: [{
+                  label: "Contribution (%)",
+                  data: {{ result.xai_values | tojson }},
+                  backgroundColor: "#38bdf8",
+                  borderRadius: 4
+                }]
+              },
+              options: {
+                indexAxis: "y",
+                plugins: { legend: { display: false } },
+                scales: {
+                  x: { ticks: { color: "#9ca3af" }, grid: { color: "#1f2937" } },
+                  y: { ticks: { color: "#e5e7eb" }, grid: { display: false } }
+                }
+              }
+            });
+          </script>
+        {% endif %}
+
+        <a href="{{ url_for('download_report', pred_id=result.record_id) }}"
+           class="btn btn-outline-info btn-sm w-100 mt-3">
+          Download PDF Security Report
+        </a>
+      {% else %}
+        <p class="text-secondary">Submit account details on the left to see the real-time hybrid classification, cluster assignment, and anomaly check.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-3">
+          <form class="col-md-6">
+          </form>
+{% endblock %}
